@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import platform
+import random
 import re
 import signal
 import subprocess
@@ -639,6 +640,23 @@ def worker_loop(worker_id: int = 0, limit: int = 1,
                 cleanup_worker(worker_id, chrome_proc)
 
         jobs_done += 1
+
+        # Session timing pattern: random delay between jobs to simulate human behavior
+        # Humans don't apply to jobs back-to-back with no gap
+        if not target_url and not _stop_event.is_set():
+            delay = random.uniform(
+                config.DEFAULTS["inter_job_delay_min"],
+                config.DEFAULTS["inter_job_delay_max"],
+            )
+            logger.info(
+                "Worker %d: inter-job delay %.0fs (human timing pattern)",
+                worker_id, delay,
+            )
+            add_event(f"[W{worker_id}] Human timing delay: {delay:.0f}s")
+            # Use Event.wait for interruptible sleep
+            if _stop_event.wait(timeout=delay):
+                break  # Stop was requested during wait
+
         if target_url:
             break
 

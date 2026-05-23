@@ -167,7 +167,13 @@ DEFAULTS = {
     "max_tailor_attempts": 5,
     "poll_interval": 60,
     "apply_timeout": 300,
-    "viewport": "1280x900",
+    "viewport": "1920x1080",
+    # Anti-bot: random delays between agent actions (seconds)
+    "action_delay_min": 0.5,
+    "action_delay_max": 3.0,
+    # Anti-bot: inter-job delay between applications (seconds)
+    "inter_job_delay_min": 30,
+    "inter_job_delay_max": 120,
 }
 
 

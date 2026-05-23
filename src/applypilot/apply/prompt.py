@@ -7,6 +7,7 @@ personal data is loaded from the user's profile -- nothing is hardcoded.
 
 import logging
 import os
+import random
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -614,6 +615,23 @@ RESULT:FAILED:reason -- any other failure (brief reason)
 - Format-sensitive fields: read the placeholder text, match it exactly.
 
 {captcha_section}
+
+=== ANTI-BOT: BROWSER STEALTH ===
+At the START of this session, before navigating anywhere, run a stealth script to hide automation signals. Use browser_evaluate with a JavaScript function that:
+- Sets navigator.webdriver to false via Object.defineProperty
+- Creates fake Chrome plugins if navigator.plugins is empty
+- Sets navigator.languages to ["en-US", "en"] if missing
+- Deletes window.__playwright and window.__puppeteer_version__
+The full script is at src/applypilot/apply/stealth.js. Paste it into a browser_evaluate call.
+
+=== ANTI-BOT: ACTION DELAYS ===
+To appear human, add a short random delay (0.5-3 seconds) between major browser actions. Use browser_wait_for between actions:
+- After browser_navigate: browser_wait_for time: 1
+- After browser_fill_form: browser_wait_for time: 1
+- After browser_click (non-submit): browser_wait_for time: 1
+- After browser_click (Submit/Apply): browser_wait_for time: 3
+- Between filling different form pages: browser_wait_for time: 2
+Do NOT delay before browser_snapshot (it is instant). Vary these delays -- do not make them all the same value.
 
 == WHEN TO GIVE UP ==
 - Same page after 3 attempts with no progress -> RESULT:FAILED:stuck
